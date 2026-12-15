@@ -62,6 +62,39 @@ export interface Messages {
   resetConfirmButton: string;
   resetCancelButton: string;
   resetSuccessToast: string;
+  modeLabel: string;
+  modeClassic: string;
+  modeTimed: string;
+  stageLabel: string;
+  solvedLabel: string;
+  failedLabel: string;
+  readyHint: string;
+  clockAria: string;
+  boardLabel: (num: number) => string;
+  switchBoardHint: string;
+  stageClearTitle: (stage: number) => string;
+  nextStageButton: string;
+  nextStagePreview: (stage: number, count: number, bonusSeconds: number) => string;
+  timeoutTitle: string;
+  allFailedTitle: string;
+  missedWordsLabel: string;
+  wordsSolvedLabel: string;
+  wordsFailedLabel: string;
+  stageReachedLabel: string;
+  timeRemainingLabel: string;
+  viewResultsButton: string;
+  reviewModalTitle: string;
+  reviewStageHeading: (stage: number) => string;
+  reviewStatusWon: string;
+  reviewStatusFailed: string;
+  reviewStatusTimeout: string;
+  bestWordsStat: string;
+  bestStageStat: string;
+  totalTimedWordsStat: string;
+  timedRunsStat: string;
+  timedStatsEmpty: string;
+  helpTimedTitle: string;
+  helpTimedRules: string[];
 }
 
 export const MESSAGES: Record<Language, Messages> = {
@@ -132,6 +165,48 @@ export const MESSAGES: Record<Language, Messages> = {
     resetConfirmButton: 'Confirmar',
     resetCancelButton: 'Cancelar',
     resetSuccessToast: 'Dados do idioma zerados',
+    modeLabel: 'Modo de jogo',
+    modeClassic: 'Infinito',
+    modeTimed: 'Tempo',
+    stageLabel: 'FASE',
+    solvedLabel: 'ACERTADAS',
+    failedLabel: 'ERRADAS',
+    readyHint: 'Digite para iniciar',
+    clockAria: 'Tempo restante',
+    boardLabel: (num) => `Palavra ${num}`,
+    switchBoardHint: 'Tab ou 1-6 troca o foco',
+    stageClearTitle: (stage) => `Fase ${stage} concluída!`,
+    nextStageButton: 'Próxima Fase',
+    nextStagePreview: (stage, count, bonusSeconds) =>
+      stage >= 6
+        ? `Fase ${stage}: ${count} palavras simultâneas (+${bonusSeconds}s/acerto)`
+        : `Fase ${stage}: ${count} ${count === 1 ? 'palavra simultânea' : 'palavras simultâneas'}`,
+    timeoutTitle: 'Tempo esgotado',
+    allFailedTitle: 'Tentativas esgotadas',
+    missedWordsLabel: 'Palavras não resolvidas',
+    wordsSolvedLabel: 'Acertadas',
+    wordsFailedLabel: 'Erradas',
+    stageReachedLabel: 'Fase alcançada',
+    timeRemainingLabel: 'Tempo restante',
+    viewResultsButton: 'Ver resultados',
+    reviewModalTitle: 'Resultados da run',
+    reviewStageHeading: (stage) => `Fase ${stage}`,
+    reviewStatusWon: 'Acertada',
+    reviewStatusFailed: 'Errada',
+    reviewStatusTimeout: 'Tempo',
+    bestWordsStat: 'Recorde de palavras',
+    bestStageStat: 'Maior fase',
+    totalTimedWordsStat: 'Total de acertos',
+    timedRunsStat: 'Runs jogadas',
+    timedStatsEmpty: 'Jogue uma run no Modo Tempo para registrar seus recordes.',
+    helpTimedTitle: 'Modo Tempo',
+    helpTimedRules: [
+      'Comece com 120s no relógio (inicia no primeiro toque/tecla). Cada acerto soma +45s nas fases 1-5; a partir da Fase 6, o bônus sobe para +55s (+5s a cada nova fase).',
+      'As fases escalam de 1 até 6 palavras simultâneas (Fase 1 = 1 ... Fase 6+ = 6), cada uma com 6 tentativas independentes.',
+      'Se errar as 6 tentativas de um tabuleiro, ele revela a palavra com penalidade de -20s e você segue nos demais.',
+      'Ao concluir uma fase, o relógio pausa para você respirar antes da próxima. A run termina se o tempo zerar ou se todos os tabuleiros travarem.',
+      'No computador, clique ou use Tab / 1-6 para alternar entre os tabuleiros.',
+    ],
   },
   en: {
     appName: 'VERBA',
@@ -200,6 +275,48 @@ export const MESSAGES: Record<Language, Messages> = {
     resetConfirmButton: 'Confirm',
     resetCancelButton: 'Cancel',
     resetSuccessToast: 'Language stats reset',
+    modeLabel: 'Game mode',
+    modeClassic: 'Endless',
+    modeTimed: 'Timed',
+    stageLabel: 'STAGE',
+    solvedLabel: 'SOLVED',
+    failedLabel: 'MISSED',
+    readyHint: 'Type to start',
+    clockAria: 'Time remaining',
+    boardLabel: (num) => `Word ${num}`,
+    switchBoardHint: 'Tab or 1-6 switches focus',
+    stageClearTitle: (stage) => `Stage ${stage} cleared!`,
+    nextStageButton: 'Next Stage',
+    nextStagePreview: (stage, count, bonusSeconds) =>
+      stage >= 6
+        ? `Stage ${stage}: ${count} simultaneous words (+${bonusSeconds}s/word)`
+        : `Stage ${stage}: ${count} ${count === 1 ? 'simultaneous word' : 'simultaneous words'}`,
+    timeoutTitle: 'Time is up',
+    allFailedTitle: 'Out of guesses',
+    missedWordsLabel: 'Unsolved words',
+    wordsSolvedLabel: 'Solved',
+    wordsFailedLabel: 'Missed',
+    stageReachedLabel: 'Stage reached',
+    timeRemainingLabel: 'Time left',
+    viewResultsButton: 'View results',
+    reviewModalTitle: 'Run results',
+    reviewStageHeading: (stage) => `Stage ${stage}`,
+    reviewStatusWon: 'Solved',
+    reviewStatusFailed: 'Missed',
+    reviewStatusTimeout: 'Time up',
+    bestWordsStat: 'Best words',
+    bestStageStat: 'Highest stage',
+    totalTimedWordsStat: 'Total solved',
+    timedRunsStat: 'Runs played',
+    timedStatsEmpty: 'Complete a Timed run to record your best scores.',
+    helpTimedTitle: 'Timed Mode',
+    helpTimedRules: [
+      'Start with 120s on the clock (starts on your first letter or click). Solved words add +45s on Stages 1-5; starting at Stage 6, the bonus increases to +55s (+5s each stage after).',
+      'Stages escalate from 1 up to 6 simultaneous words (Stage 1 = 1 ... Stage 6+ = 6), each with 6 separate guesses.',
+      'Running out of guesses on one board locks it, reveals the word, and subtracts 20s while you continue on the remaining boards.',
+      'The clock pauses between stages so you can catch your breath. The run ends only when time hits zero or every board in the stage fails.',
+      'On desktop, click a board or press Tab / 1-6 to switch focus.',
+    ],
   },
 };
 

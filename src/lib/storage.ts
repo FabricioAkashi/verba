@@ -3,13 +3,16 @@ import type {
   LanguageRunState,
   LanguageStats,
   PersistedGameState,
+  PersistedTimedStats,
   SubmittedRow,
   TileState,
+  TimedLanguageStats,
   UserPreferences,
 } from '../types/game';
 
 const GAME_STORAGE_KEY = 'verba_state_v1';
 const PREFS_STORAGE_KEY = 'verba_prefs_v1';
+const TIMED_STATS_STORAGE_KEY = 'verba_timed_stats_v1';
 
 export function createEmptyStats(): LanguageStats {
   return {
@@ -154,6 +157,52 @@ export function loadPersistedGameState(
 export function savePersistedGameState(state: PersistedGameState): void {
   try {
     window.localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
+export function createEmptyTimedStats(): TimedLanguageStats {
+  return {
+    bestWords: 0,
+    bestStage: 0,
+    totalWordsSolved: 0,
+    totalRunsPlayed: 0,
+  };
+}
+
+function sanitizeTimedStats(value: unknown): TimedLanguageStats {
+  if (!value || typeof value !== 'object') return createEmptyTimedStats();
+  const s = value as Partial<TimedLanguageStats>;
+  return {
+    bestWords: typeof s.bestWords === 'number' && s.bestWords >= 0 ? s.bestWords : 0,
+    bestStage: typeof s.bestStage === 'number' && s.bestStage >= 0 ? s.bestStage : 0,
+    totalWordsSolved:
+      typeof s.totalWordsSolved === 'number' && s.totalWordsSolved >= 0 ? s.totalWordsSolved : 0,
+    totalRunsPlayed:
+      typeof s.totalRunsPlayed === 'number' && s.totalRunsPlayed >= 0 ? s.totalRunsPlayed : 0,
+  };
+}
+
+export function loadTimedStats(): PersistedTimedStats {
+  try {
+    const raw = window.localStorage.getItem(TIMED_STATS_STORAGE_KEY);
+    if (!raw) {
+      return { pt: createEmptyTimedStats(), en: createEmptyTimedStats() };
+    }
+    const parsed = JSON.parse(raw) as Partial<PersistedTimedStats>;
+    return {
+      pt: sanitizeTimedStats(parsed.pt),
+      en: sanitizeTimedStats(parsed.en),
+    };
+  } catch {
+    return { pt: createEmptyTimedStats(), en: createEmptyTimedStats() };
+  }
+}
+
+export function saveTimedStats(stats: PersistedTimedStats): void {
+  try {
+    window.localStorage.setItem(TIMED_STATS_STORAGE_KEY, JSON.stringify(stats));
   } catch {
     // Ignore storage quota or private-mode errors
   }

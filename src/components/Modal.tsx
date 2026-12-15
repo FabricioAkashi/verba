@@ -5,10 +5,11 @@ interface ModalProps {
   title: string;
   closeLabel: string;
   onClose: () => void;
+  wide?: boolean;
   children: ReactNode;
 }
 
-export function Modal({ title, closeLabel, onClose, children }: ModalProps) {
+export function Modal({ title, closeLabel, onClose, wide = false, children }: ModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -37,7 +38,12 @@ export function Modal({ title, closeLabel, onClose, children }: ModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div
+        className={`modal-panel${wide ? ' modal-panel--wide' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
         <div className="modal-header">
           <h2 id="modal-title" className="modal-title">
             {title}

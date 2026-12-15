@@ -47,9 +47,14 @@ export function createFreshRun(lang: Language, excludeNormalized?: string): Lang
 interface UseWordGameOptions {
   isModalOpen: boolean;
   highContrast: boolean;
+  enabled?: boolean;
 }
 
-export function useWordGame({ isModalOpen, highContrast }: UseWordGameOptions) {
+export function useWordGame({
+  isModalOpen,
+  highContrast,
+  enabled = true,
+}: UseWordGameOptions) {
   const [gameState, setGameState] = useState<PersistedGameState>(() =>
     loadPersistedGameState((lang) => createFreshRun(lang))
   );
@@ -486,7 +491,7 @@ export function useWordGame({ isModalOpen, highContrast }: UseWordGameOptions) {
 
   // Physical keyboard support
   useEffect(() => {
-    if (isModalOpen) return;
+    if (!enabled || isModalOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -544,6 +549,7 @@ export function useWordGame({ isModalOpen, highContrast }: UseWordGameOptions) {
     activeRun.status,
     backspace,
     deleteAtCursor,
+    enabled,
     handlePrimaryAction,
     inputLetter,
     isModalOpen,

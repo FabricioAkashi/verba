@@ -45,3 +45,55 @@ export interface UserPreferences {
   theme: 'dark' | 'light';
   highContrast: boolean;
 }
+
+export type GameMode = 'classic' | 'timed';
+
+export type TimedBoardStatus = 'playing' | 'won' | 'failed';
+
+export interface TimedBoardState {
+  id: string;
+  targetDisplay: string;
+  targetNormalized: string;
+  rows: SubmittedRow[];
+  currentLetters: [string, string, string, string, string];
+  cursorIndex: number;
+  status: TimedBoardStatus;
+}
+
+export type TimedPhase = 'ready' | 'playing' | 'stage_clear' | 'game_over';
+
+export type TimedLossReason = 'timeout' | 'all_failed' | null;
+
+export interface TimedDeltaFeedback {
+  id: number;
+  deltaSeconds: number;
+}
+
+export interface TimedStageRecord {
+  stage: number;
+  boards: TimedBoardState[];
+}
+
+export interface TimedRunState {
+  stage: number;
+  boards: TimedBoardState[];
+  completedStages: TimedStageRecord[];
+  focusedBoardIndex: number;
+  phase: TimedPhase;
+  timeRemainingMs: number;
+  wordsSolved: number;
+  wordsFailed: number;
+  stageWordsSolved: number;
+  usedAnswers: string[];
+  lossReason: TimedLossReason;
+  isNewRecord: boolean;
+}
+
+export interface TimedLanguageStats {
+  bestWords: number;
+  bestStage: number;
+  totalWordsSolved: number;
+  totalRunsPlayed: number;
+}
+
+export type PersistedTimedStats = Record<Language, TimedLanguageStats>;

@@ -49,6 +49,15 @@ export function HelpModal({ messages, onClose }: HelpModalProps) {
       </div>
 
       <div>
+        <h3 className="section-heading">{messages.helpTimedTitle}</h3>
+        <div className="help-copy">
+          {messages.helpTimedRules.map((rule, idx) => (
+            <p key={idx}>{rule}</p>
+          ))}
+        </div>
+      </div>
+
+      <div>
         <h3 className="section-heading">{messages.helpExamplesTitle}</h3>
         <div className="help-example-group">
           <ExampleRow

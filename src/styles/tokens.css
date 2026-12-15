@@ -1,0 +1,76 @@
+:root {
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Default: Dark warm charcoal palette */
+  --bg-canvas: #141312;
+  --bg-surface: #1e1c1a;
+  --bg-surface-elevated: #282522;
+  --bg-key: #3a3631;
+  --bg-key-hover: #49443e;
+  --bg-backdrop: rgba(12, 11, 10, 0.72);
+
+  --border-subtle: #312d29;
+  --border-tile: #433e38;
+  --border-filled: #6d655b;
+  --border-cursor: #f1ebe1;
+
+  --text-primary: #f4f0e8;
+  --text-secondary: #a8a095;
+  --text-on-tile: #ffffff;
+  --text-on-accent: #141312;
+
+  /* Accent used selectively on primary action / active cursor */
+  --accent-primary: #f1ebe1;
+  --accent-primary-hover: #ffffff;
+  --focus-ring: #e8b84b;
+
+  /* Standard Wordle/Termo state colors (WCAG AA >= 4.5:1 with #ffffff) */
+  --state-correct: #2b824a;
+  --state-present: #ae7b12;
+  --state-absent: #373430;
+  --state-absent-key: #25221f;
+
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.5);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+html[data-theme='light'] {
+  --bg-canvas: #f6f3ec;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ede8df;
+  --bg-key: #dfd9ce;
+  --bg-key-hover: #cfc7b9;
+  --bg-backdrop: rgba(28, 25, 23, 0.45);
+
+  --border-subtle: #ded8cd;
+  --border-tile: #cbc3b6;
+  --border-filled: #8b8275;
+  --border-cursor: #1c1917;
+
+  --text-primary: #1c1917;
+  --text-secondary: #5f584f;
+  --text-on-tile: #ffffff;
+  --text-on-accent: #f6f3ec;
+
+  --accent-primary: #1c1917;
+  --accent-primary-hover: #332e2b;
+  --focus-ring: #b45309;
+
+  --state-correct: #237440;
+  --state-present: #a16e0b;
+  --state-absent: #69635b;
+  --state-absent-key: #b3aca2;
+
+  --shadow-modal: 0 18px 45px rgba(28, 25, 23, 0.16);
+  --shadow-toast: 0 8px 22px rgba(28, 25, 23, 0.14);
+}
+
+html[data-contrast='high'] {
+  --state-correct: #c94e0c;
+  --state-present: #1f6bc4;
+}

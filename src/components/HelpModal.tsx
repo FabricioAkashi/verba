@@ -58,6 +58,24 @@ export function HelpModal({ messages, onClose }: HelpModalProps) {
       </div>
 
       <div>
+        <h3 className="section-heading">{messages.helpCrosswordTitle}</h3>
+        <div className="help-copy">
+          {messages.helpCrosswordRules.map((rule, idx) => (
+            <p key={idx}>{rule}</p>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="section-heading">{messages.helpWordSearchTitle}</h3>
+        <div className="help-copy">
+          {messages.helpWordSearchRules.map((rule, idx) => (
+            <p key={idx}>{rule}</p>
+          ))}
+        </div>
+      </div>
+
+      <div>
         <h3 className="section-heading">{messages.helpExamplesTitle}</h3>
         <div className="help-example-group">
           <ExampleRow

@@ -1,4 +1,10 @@
-import type { Language, LanguageRunState, TimedRunState } from '../types/game';
+import type {
+  CrosswordRunState,
+  Language,
+  LanguageRunState,
+  TimedRunState,
+  WordSearchRunState,
+} from '../types/game';
 import { getShareLanguageLabel } from './i18n';
 
 export function buildShareText(
@@ -53,4 +59,37 @@ export function buildTimedShareText(
     .join('');
 
   return `${modeTitle} (${getShareLanguageLabel(lang)}) · ${stageLabel} · ${scoreSummary}\n${boardSummary}`;
+}
+
+export function buildCrosswordShareText(
+  lang: Language,
+  run: CrosswordRunState,
+  highContrast: boolean
+): string {
+  const solvedSquare = highContrast ? '🟧' : '🟩';
+  const failedSquare = '🟥';
+  const pendingSquare = '⬜';
+
+  const modeTitle = lang === 'pt' ? 'VERBA CRUZADAS' : 'VERBA CROSSWORD';
+  const solvedCount = run.slots.filter((s) => s.status === 'won').length;
+  const slotsSummary = run.slots
+    .map((slot) => {
+      if (slot.status === 'won') return solvedSquare;
+      if (slot.status === 'failed') return failedSquare;
+      return pendingSquare;
+    })
+    .join('');
+
+  return `${modeTitle} (${getShareLanguageLabel(lang)}) · Streak ${run.currentStreak} · ${solvedCount}/${run.slots.length}\n${slotsSummary}`;
+}
+
+export function buildWordSearchShareText(lang: Language, run: WordSearchRunState): string {
+  const modeTitle = lang === 'pt' ? 'VERBA CAÇA-PALAVRAS' : 'VERBA WORD SEARCH';
+  const foundCount = run.words.filter((w) => w.found).length;
+  const totalSeconds = Math.floor(run.elapsedMs / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  const timeText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+  return `${modeTitle} (${getShareLanguageLabel(lang)}) · ${foundCount}/${run.words.length} · ${timeText} · Streak ${run.currentStreak}`;
 }

@@ -65,6 +65,8 @@ export interface Messages {
   modeLabel: string;
   modeClassic: string;
   modeTimed: string;
+  modeCrossword: string;
+  modeWordSearch: string;
   stageLabel: string;
   solvedLabel: string;
   failedLabel: string;
@@ -95,6 +97,35 @@ export interface Messages {
   timedStatsEmpty: string;
   helpTimedTitle: string;
   helpTimedRules: string[];
+  crosswordProgressLabel: string;
+  crosswordAcross: string;
+  crosswordDown: string;
+  crosswordAttemptsTitle: (num: number, dir: string, used: number) => string;
+  crosswordHoverHint: string;
+  crosswordNoAttempts: string;
+  crosswordWinTitle: string;
+  crosswordNextButton: string;
+  crosswordLossTitle: string;
+  crosswordPuzzlesStat: string;
+  crosswordWordsStat: string;
+  crosswordStatsEmpty: string;
+  helpCrosswordTitle: string;
+  helpCrosswordRules: string[];
+  wordSearchFoundLabel: string;
+  wordSearchTimeLabel: string;
+  wordSearchHint: string;
+  wordSearchWinTitle: string;
+  wordSearchNextButton: string;
+  wordSearchPuzzlesStat: string;
+  wordSearchWordsStat: string;
+  wordSearchBestTimeStat: string;
+  wordSearchStatsEmpty: string;
+  helpWordSearchTitle: string;
+  helpWordSearchRules: string[];
+  difficultyLabel: string;
+  difficultyTierName: (wordCount: number) => string;
+  decreaseDifficultyAria: string;
+  increaseDifficultyAria: string;
 }
 
 export const MESSAGES: Record<Language, Messages> = {
@@ -168,6 +199,8 @@ export const MESSAGES: Record<Language, Messages> = {
     modeLabel: 'Modo de jogo',
     modeClassic: 'Infinito',
     modeTimed: 'Tempo',
+    modeCrossword: 'Cruzadas',
+    modeWordSearch: 'Caça',
     stageLabel: 'FASE',
     solvedLabel: 'ACERTADAS',
     failedLabel: 'ERRADAS',
@@ -207,6 +240,45 @@ export const MESSAGES: Record<Language, Messages> = {
       'Ao concluir uma fase, o relógio pausa para você respirar antes da próxima. A run termina se o tempo zerar ou se todos os tabuleiros travarem.',
       'No computador, clique ou use Tab / 1-6 para alternar entre os tabuleiros.',
     ],
+    crosswordProgressLabel: 'PALAVRAS',
+    crosswordAcross: 'Horizontal',
+    crosswordDown: 'Vertical',
+    crosswordAttemptsTitle: (num, dir, used) => `Tentativas de #${num} (${dir}) · ${used}/6`,
+    crosswordHoverHint: 'Passe o mouse ou toque em uma palavra para ver suas tentativas',
+    crosswordNoAttempts: 'Nenhuma tentativa enviada para esta palavra ainda.',
+    crosswordWinTitle: 'Cruzado concluído!',
+    crosswordNextButton: 'Próximo cruzado',
+    crosswordLossTitle: 'Fim da run',
+    crosswordPuzzlesStat: 'Cruzados resolvidos',
+    crosswordWordsStat: 'Palavras acertadas',
+    crosswordStatsEmpty: 'Resolva seu primeiro cruzado para registrar estatísticas.',
+    helpCrosswordTitle: 'Palavras Cruzadas',
+    helpCrosswordRules: [
+      'Não há dicas de texto: cada palavra de 5 letras tem suas próprias 6 tentativas no estilo Termo.',
+      'Passe o mouse (ou toque no celular) em qualquer palavra da grade para inspecionar o histórico colorido de tentativas dela.',
+      'Letras verdes descobertas em cruzamentos já preenchem e travam automaticamente a letra na palavra vizinha.',
+      'Acerte todas as palavras do tabuleiro para somar +1 no streak e avançar. Errar as 6 tentativas de uma palavra encerra a run.',
+    ],
+    wordSearchFoundLabel: 'ENCONTRADAS',
+    wordSearchTimeLabel: 'TEMPO',
+    wordSearchHint: 'Arraste sobre a palavra ou clique letra por letra',
+    wordSearchWinTitle: 'Caça-palavras concluído!',
+    wordSearchNextButton: 'Próximo caça-palavras',
+    wordSearchPuzzlesStat: 'Tabuleiros concluídos',
+    wordSearchWordsStat: 'Palavras encontradas',
+    wordSearchBestTimeStat: 'Melhor tempo',
+    wordSearchStatsEmpty: 'Complete um caça-palavras para registrar seu melhor tempo.',
+    helpWordSearchTitle: 'Caça-Palavras',
+    helpWordSearchRules: [
+      'Encontre todas as palavras de 5 letras escondidas na grade (horizontal, vertical ou diagonal, em qualquer sentido).',
+      'Clique e arraste da primeira à última letra para selecionar automaticamente, ou clique letra por letra (ou início e fim).',
+      'Use o seletor de dificuldade para ajustar gradualmente de 6 a 16 palavras. Completar todas soma +1 no streak e registra seu tempo.',
+    ],
+    difficultyLabel: 'DIFICULDADE',
+    difficultyTierName: (count) =>
+      count <= 7 ? 'Fácil' : count <= 10 ? 'Médio' : count <= 13 ? 'Difícil' : 'Mestre',
+    decreaseDifficultyAria: 'Diminuir número de palavras',
+    increaseDifficultyAria: 'Aumentar número de palavras',
   },
   en: {
     appName: 'VERBA',
@@ -278,6 +350,8 @@ export const MESSAGES: Record<Language, Messages> = {
     modeLabel: 'Game mode',
     modeClassic: 'Endless',
     modeTimed: 'Timed',
+    modeCrossword: 'Crossword',
+    modeWordSearch: 'Search',
     stageLabel: 'STAGE',
     solvedLabel: 'SOLVED',
     failedLabel: 'MISSED',
@@ -317,6 +391,45 @@ export const MESSAGES: Record<Language, Messages> = {
       'The clock pauses between stages so you can catch your breath. The run ends only when time hits zero or every board in the stage fails.',
       'On desktop, click a board or press Tab / 1-6 to switch focus.',
     ],
+    crosswordProgressLabel: 'WORDS',
+    crosswordAcross: 'Across',
+    crosswordDown: 'Down',
+    crosswordAttemptsTitle: (num, dir, used) => `Attempts for #${num} (${dir}) · ${used}/6`,
+    crosswordHoverHint: 'Hover or tap a word to inspect its guess history',
+    crosswordNoAttempts: 'No guesses submitted for this word yet.',
+    crosswordWinTitle: 'Crossword solved!',
+    crosswordNextButton: 'Next crossword',
+    crosswordLossTitle: 'Run ended',
+    crosswordPuzzlesStat: 'Puzzles solved',
+    crosswordWordsStat: 'Words solved',
+    crosswordStatsEmpty: 'Solve your first crossword to record stats.',
+    helpCrosswordTitle: 'Crossword Mode',
+    helpCrosswordRules: [
+      'No text clues: each 5-letter word has its own 6 Wordle-style attempts.',
+      'Hover over (or tap on mobile) any word in the grid to inspect its colored attempt history.',
+      'Green letters revealed at intersections automatically lock into the crossing word.',
+      'Solve all words in the grid to add +1 to your streak. Running out of guesses on any word ends the run.',
+    ],
+    wordSearchFoundLabel: 'FOUND',
+    wordSearchTimeLabel: 'TIME',
+    wordSearchHint: 'Drag across a word or click letter by letter',
+    wordSearchWinTitle: 'Word Search cleared!',
+    wordSearchNextButton: 'Next puzzle',
+    wordSearchPuzzlesStat: 'Puzzles cleared',
+    wordSearchWordsStat: 'Words found',
+    wordSearchBestTimeStat: 'Best time',
+    wordSearchStatsEmpty: 'Complete a Word Search puzzle to record your best time.',
+    helpWordSearchTitle: 'Word Search',
+    helpWordSearchRules: [
+      'Find all hidden 5-letter words in the grid (horizontal, vertical, or diagonal, forward or backward).',
+      'Click and drag across a word to select it automatically, or click letter by letter (or start and end).',
+      'Use the difficulty selector to gradually adjust from 6 to 16 words. Clearing all words adds +1 to your streak and records your time.',
+    ],
+    difficultyLabel: 'DIFFICULTY',
+    difficultyTierName: (count) =>
+      count <= 7 ? 'Easy' : count <= 10 ? 'Medium' : count <= 13 ? 'Hard' : 'Expert',
+    decreaseDifficultyAria: 'Decrease word count',
+    increaseDifficultyAria: 'Increase word count',
   },
 };
 

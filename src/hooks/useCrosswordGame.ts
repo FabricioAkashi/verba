@@ -287,10 +287,32 @@ export function useCrosswordGame({
       const letter = normalizeKeyInput(rawLetter);
       if (!letter) return;
 
+      const activeSlotIndex = activeRun.selectedSlotIndex;
+      const activeSlot = activeRun.slots[activeSlotIndex];
+      if (!activeSlot || activeSlot.status !== 'playing') return;
+
+      const activeCells = getSlotCells(activeSlot);
+      const lockedAtCursor =
+        activeRun.lockedCells[
+          getCellKey(activeCells[activeSlot.cursorIndex].row, activeCells[activeSlot.cursorIndex].col)
+        ];
+      if (lockedAtCursor && letter !== lockedAtCursor.char) {
+        triggerShake(activeSlotIndex);
+        showToast(
+          messages.crosswordLockedLetter(lockedAtCursor.displayChar, activeSlot.cursorIndex + 1)
+        );
+        return;
+      }
+
       setState((prev) => {
         const run = prev.runs[activeLanguage];
         const slot = run.slots[run.selectedSlotIndex];
         if (run.status !== 'playing' || !slot || slot.status !== 'playing') return prev;
+
+        const cells = getSlotCells(slot);
+        const currentLocked =
+          run.lockedCells[getCellKey(cells[slot.cursorIndex].row, cells[slot.cursorIndex].col)];
+        if (currentLocked && letter !== currentLocked.char) return prev;
 
         const nextLetters = [...slot.currentLetters] as [string, string, string, string, string];
         nextLetters[slot.cursorIndex] = letter;
@@ -326,7 +348,17 @@ export function useCrosswordGame({
         };
       });
     },
-    [activeLanguage, activeRun.status, isRevealing]
+    [
+      activeLanguage,
+      activeRun.lockedCells,
+      activeRun.selectedSlotIndex,
+      activeRun.slots,
+      activeRun.status,
+      isRevealing,
+      messages,
+      showToast,
+      triggerShake,
+    ]
   );
 
   const backspace = useCallback(() => {
@@ -337,17 +369,44 @@ export function useCrosswordGame({
       const slot = run.slots[run.selectedSlotIndex];
       if (run.status !== 'playing' || !slot || slot.status !== 'playing') return prev;
 
+      const cells = getSlotCells(slot);
+      const isLockedAt = (idx: number) =>
+        Boolean(run.lockedCells[getCellKey(cells[idx].row, cells[idx].col)]);
+
       const nextLetters = [...slot.currentLetters] as [string, string, string, string, string];
       let nextCursor = slot.cursorIndex;
+      let changed = false;
 
-      if (nextLetters[nextCursor] !== '') {
+      if (!isLockedAt(nextCursor) && nextLetters[nextCursor] !== '') {
         nextLetters[nextCursor] = '';
-      } else if (nextCursor > 0) {
-        nextCursor -= 1;
-        nextLetters[nextCursor] = '';
+        changed = true;
       } else {
-        return prev;
+        if (isLockedAt(nextCursor) && nextLetters[nextCursor] !== '') {
+          nextLetters[nextCursor] = '';
+          changed = true;
+        }
+
+        let prevUnlocked = -1;
+        for (let i = nextCursor - 1; i >= 0; i--) {
+          if (isLockedAt(i)) {
+            if (nextLetters[i] !== '') {
+              nextLetters[i] = '';
+              changed = true;
+            }
+          } else {
+            prevUnlocked = i;
+            break;
+          }
+        }
+
+        if (prevUnlocked >= 0) {
+          nextCursor = prevUnlocked;
+          nextLetters[nextCursor] = '';
+          changed = true;
+        }
       }
+
+      if (!changed) return prev;
 
       const nextSlots = run.slots.map((s, idx) =>
         idx === run.selectedSlotIndex
@@ -413,6 +472,15 @@ export function useCrosswordGame({
       return;
     }
 
+    for (let i = 0; i < 5; i++) {
+      const locked = activeRun.lockedCells[getCellKey(cells[i].row, cells[i].col)];
+      if (locked && effectiveLetters[i] !== locked.char) {
+        triggerShake(slotIndex);
+        showToast(messages.crosswordLockedLetter(locked.displayChar, i + 1));
+        return;
+      }
+    }
+
     const guessNormalized = effectiveLetters.join('');
     if (!isValidGuess(activeLanguage, guessNormalized)) {
       triggerShake(slotIndex);
@@ -456,19 +524,34 @@ export function useCrosswordGame({
       }
 
       const nextSlots = run.slots.map((s, idx) => {
-        if (idx !== slotIndex) return s;
-        const nextStatus = isWin
-          ? ('won' as const)
-          : isFail
-            ? ('failed' as const)
-            : ('playing' as const);
-        return {
-          ...s,
-          rows: nextRows,
-          currentLetters: [...EMPTY_LETTERS] as [string, string, string, string, string],
-          cursorIndex: 0,
-          status: nextStatus,
-        };
+        if (idx === slotIndex) {
+          const nextStatus = isWin
+            ? ('won' as const)
+            : isFail
+              ? ('failed' as const)
+              : ('playing' as const);
+          return {
+            ...s,
+            rows: nextRows,
+            currentLetters: [...EMPTY_LETTERS] as [string, string, string, string, string],
+            cursorIndex: 0,
+            status: nextStatus,
+          };
+        }
+
+        if (s.status !== 'playing') return s;
+        const otherCells = getSlotCells(s);
+        let clearedAny = false;
+        const sanitizedLetters = s.currentLetters.map((ch, i) => {
+          const locked = nextLocked[getCellKey(otherCells[i].row, otherCells[i].col)];
+          if (ch !== '' && locked && ch !== locked.char) {
+            clearedAny = true;
+            return '';
+          }
+          return ch;
+        }) as [string, string, string, string, string];
+
+        return clearedAny ? { ...s, currentLetters: sanitizedLetters } : s;
       });
 
       const allWon = nextSlots.every((s) => s.status === 'won');
@@ -543,8 +626,7 @@ export function useCrosswordGame({
     activeRun.slots,
     activeRun.status,
     isRevealing,
-    messages.notEnoughLetters,
-    messages.notInWordList,
+    messages,
     showToast,
     triggerShake,
   ]);

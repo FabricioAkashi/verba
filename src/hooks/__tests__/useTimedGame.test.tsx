@@ -101,6 +101,7 @@ describe('useTimedGame', () => {
     expect(result.current.run.phase).toBe('stage_clear');
     expect(result.current.run.wordsSolved).toBe(1);
     expect(result.current.run.timeRemainingMs).toBe(TIMED_INITIAL_MS + TIMED_WIN_BONUS_MS);
+    expect(result.current.deltaFeedback).toMatchObject({ deltaSeconds: 45, boardIndex: 0 });
 
     // Clock stays paused during stage_clear
     act(() => {
@@ -108,10 +109,11 @@ describe('useTimedGame', () => {
     });
     expect(result.current.run.timeRemainingMs).toBe(TIMED_INITIAL_MS + TIMED_WIN_BONUS_MS);
 
-    // Advance to Stage 2
+    // Advance to Stage 2 (delta clears immediately)
     act(() => {
       result.current.nextStage();
     });
+    expect(result.current.deltaFeedback).toBeNull();
     expect(result.current.run.phase).toBe('playing');
     expect(result.current.run.stage).toBe(2);
     expect(result.current.run.completedStages).toHaveLength(1);
@@ -156,9 +158,16 @@ describe('useTimedGame', () => {
       typeWord(result, wrongGuess1);
       act(() => {
         result.current.submitGuess();
-        vi.advanceTimersByTime(600);
+        if (i < 5) {
+          vi.advanceTimersByTime(600);
+        }
       });
     }
+
+    expect(result.current.deltaFeedback).toMatchObject({ deltaSeconds: -20, boardIndex: 0 });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
 
     expect(result.current.run.boards[0].status).toBe('failed');
     expect(result.current.run.wordsFailed).toBe(1);
@@ -279,5 +288,6 @@ describe('useTimedGame', () => {
     });
 
     expect(result.current.run.timeRemainingMs).toBe(timeBefore + 55_000);
+    expect(result.current.deltaFeedback).toMatchObject({ deltaSeconds: 55, boardIndex: 5 });
   });
 });

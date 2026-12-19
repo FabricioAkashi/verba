@@ -103,6 +103,7 @@ export interface Messages {
   crosswordAttemptsTitle: (num: number, dir: string, used: number) => string;
   crosswordHoverHint: string;
   crosswordNoAttempts: string;
+  crosswordLockedLetter: (letter: string, position: number) => string;
   crosswordWinTitle: string;
   crosswordNextButton: string;
   crosswordLossTitle: string;
@@ -246,6 +247,8 @@ export const MESSAGES: Record<Language, Messages> = {
     crosswordAttemptsTitle: (num, dir, used) => `Tentativas de #${num} (${dir}) · ${used}/6`,
     crosswordHoverHint: 'Passe o mouse ou toque em uma palavra para ver suas tentativas',
     crosswordNoAttempts: 'Nenhuma tentativa enviada para esta palavra ainda.',
+    crosswordLockedLetter: (letter, position) =>
+      `A ${position}ª letra deve ser ${letter.toUpperCase()}`,
     crosswordWinTitle: 'Cruzado concluído!',
     crosswordNextButton: 'Próximo cruzado',
     crosswordLossTitle: 'Fim da run',
@@ -256,7 +259,7 @@ export const MESSAGES: Record<Language, Messages> = {
     helpCrosswordRules: [
       'Não há dicas de texto: cada palavra de 5 letras tem suas próprias 6 tentativas no estilo Termo.',
       'Passe o mouse (ou toque no celular) em qualquer palavra da grade para inspecionar o histórico colorido de tentativas dela.',
-      'Letras verdes descobertas em cruzamentos já preenchem e travam automaticamente a letra na palavra vizinha.',
+      'Letras verdes já acertadas ficam travadas naquela posição nas próximas tentativas (inclusive nos cruzamentos com palavras vizinhas).',
       'Acerte todas as palavras do tabuleiro para somar +1 no streak e avançar. Errar as 6 tentativas de uma palavra encerra a run.',
     ],
     wordSearchFoundLabel: 'ENCONTRADAS',
@@ -397,6 +400,8 @@ export const MESSAGES: Record<Language, Messages> = {
     crosswordAttemptsTitle: (num, dir, used) => `Attempts for #${num} (${dir}) · ${used}/6`,
     crosswordHoverHint: 'Hover or tap a word to inspect its guess history',
     crosswordNoAttempts: 'No guesses submitted for this word yet.',
+    crosswordLockedLetter: (letter, position) =>
+      `Letter ${position} must be ${letter.toUpperCase()}`,
     crosswordWinTitle: 'Crossword solved!',
     crosswordNextButton: 'Next crossword',
     crosswordLossTitle: 'Run ended',
@@ -407,7 +412,7 @@ export const MESSAGES: Record<Language, Messages> = {
     helpCrosswordRules: [
       'No text clues: each 5-letter word has its own 6 Wordle-style attempts.',
       'Hover over (or tap on mobile) any word in the grid to inspect its colored attempt history.',
-      'Green letters revealed at intersections automatically lock into the crossing word.',
+      'Green letters you already found stay locked in that position on subsequent attempts (including across intersecting words).',
       'Solve all words in the grid to add +1 to your streak. Running out of guesses on any word ends the run.',
     ],
     wordSearchFoundLabel: 'FOUND',

@@ -67,6 +67,7 @@ export type TimedLossReason = 'timeout' | 'all_failed' | null;
 export interface TimedDeltaFeedback {
   id: number;
   deltaSeconds: number;
+  boardIndex: number;
 }
 
 export interface TimedStageRecord {

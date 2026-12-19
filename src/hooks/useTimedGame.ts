@@ -185,9 +185,9 @@ export function useTimedGame({
     }, SHAKE_DURATION_MS);
   }, []);
 
-  const triggerDelta = useCallback((deltaSeconds: number) => {
+  const triggerDelta = useCallback((deltaSeconds: number, boardIndex: number) => {
     deltaIdRef.current += 1;
-    setDeltaFeedback({ id: deltaIdRef.current, deltaSeconds });
+    setDeltaFeedback({ id: deltaIdRef.current, deltaSeconds, boardIndex });
     if (deltaTimerRef.current !== null) {
       window.clearTimeout(deltaTimerRef.current);
     }
@@ -487,10 +487,10 @@ export function useTimedGame({
     if (isWin) {
       const winBonusMs = getWordWinBonusMs(run.stage);
       nextTimeMs += winBonusMs;
-      triggerDelta(winBonusMs / 1000);
+      triggerDelta(winBonusMs / 1000, boardIndex);
     } else if (isFail) {
       nextTimeMs = Math.max(0, nextTimeMs - TIMED_FAIL_PENALTY_MS);
-      triggerDelta(-(TIMED_FAIL_PENALTY_MS / 1000));
+      triggerDelta(-(TIMED_FAIL_PENALTY_MS / 1000), boardIndex);
     }
 
     let nextPhase: TimedRunState['phase'] = 'playing';
@@ -576,6 +576,12 @@ export function useTimedGame({
       nextStageNumber,
       run.usedAnswers
     );
+
+    if (deltaTimerRef.current !== null) {
+      window.clearTimeout(deltaTimerRef.current);
+      deltaTimerRef.current = null;
+    }
+    setDeltaFeedback(null);
 
     setRun((prev) => ({
       ...prev,

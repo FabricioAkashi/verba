@@ -274,6 +274,7 @@ export function App() {
                 focusedBoardIndex={timed.run.focusedBoardIndex}
                 revealingRows={timed.revealingRows}
                 shakingBoard={timed.shakingBoard}
+                deltaFeedback={timed.deltaFeedback}
                 messages={timed.messages}
                 onFocusBoard={timed.focusBoard}
                 onSelectTile={timed.selectTile}

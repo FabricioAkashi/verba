@@ -1,5 +1,5 @@
 import type { Messages } from '../lib/i18n';
-import type { TimedBoardState } from '../types/game';
+import type { TimedBoardState, TimedDeltaFeedback } from '../types/game';
 import { GameBoard } from './GameBoard';
 
 interface TimedStageBoardsProps {
@@ -7,6 +7,7 @@ interface TimedStageBoardsProps {
   focusedBoardIndex: number;
   revealingRows: Record<number, number>;
   shakingBoard: { boardIndex: number; rowIndex: number } | null;
+  deltaFeedback: TimedDeltaFeedback | null;
   messages: Messages;
   onFocusBoard: (index: number) => void;
   onSelectTile: (boardIndex: number, colIndex: number) => void;
@@ -15,19 +16,38 @@ interface TimedStageBoardsProps {
 const MINI_ROWS = [0, 1, 2, 3, 4, 5];
 const MINI_COLS = [0, 1, 2, 3, 4];
 
+function formatDeltaText(deltaSeconds: number): string {
+  return deltaSeconds >= 0 ? `+${deltaSeconds}s` : `${deltaSeconds}s`;
+}
+
 export function TimedStageBoards({
   boards,
   focusedBoardIndex,
   revealingRows,
   shakingBoard,
+  deltaFeedback,
   messages,
   onFocusBoard,
   onSelectTile,
 }: TimedStageBoardsProps) {
   const isMulti = boards.length > 1;
+  const deltaText = deltaFeedback ? formatDeltaText(deltaFeedback.deltaSeconds) : null;
+  const deltaVariantClass =
+    deltaFeedback && deltaFeedback.deltaSeconds >= 0
+      ? ' timed-delta--plus'
+      : ' timed-delta--minus';
 
   return (
     <div className="timed-stage-container">
+      {isMulti && deltaFeedback && deltaFeedback.boardIndex !== focusedBoardIndex ? (
+        <span
+          key={`mobile-${deltaFeedback.id}`}
+          className={`timed-board-delta timed-board-delta--mobile${deltaVariantClass}`}
+          aria-hidden="true"
+        >
+          {deltaText}
+        </span>
+      ) : null}
       {isMulti ? (
         <div className="timed-mini-bar" role="tablist" aria-label={messages.switchBoardHint}>
           {boards.map((board, index) => {
@@ -110,6 +130,17 @@ export function TimedStageBoards({
               ) : null}
 
               <div className="timed-board-body">
+                {deltaFeedback && deltaFeedback.boardIndex === index ? (
+                  <span
+                    key={deltaFeedback.id}
+                    className={`timed-board-delta${deltaVariantClass}`}
+                    data-testid="timed-board-delta"
+                    aria-hidden="true"
+                  >
+                    {deltaText}
+                  </span>
+                ) : null}
+
                 <GameBoard
                   rows={board.rows}
                   currentLetters={board.currentLetters}

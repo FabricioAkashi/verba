@@ -117,15 +117,13 @@ export function CrosswordView({
                 const firstRef = refs[0];
                 displayChar =
                   run.slots[firstRef.slotIndex].targetDisplay[firstRef.charIndex] ?? '';
-              } else if (draftChar) {
-                displayChar = draftChar;
               } else if (locked) {
                 displayChar = locked.displayChar;
+              } else if (draftChar) {
+                displayChar = draftChar;
               }
 
-              const showLockedGreen =
-                Boolean(solvedRef) ||
-                (Boolean(locked) && (!draftChar || draftChar === locked?.char));
+              const showLockedGreen = Boolean(solvedRef) || Boolean(locked);
 
               const classNames = ['cw-cell'];
               if (isSelectedWord) classNames.push('cw-cell--selected');
